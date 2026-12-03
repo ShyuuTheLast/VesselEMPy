@@ -3,10 +3,10 @@
 Configuration-driven HDF5 vessel skeletonization, branch graphs, measurements and optional
 dense branch/caliber labels, with saved stages, content-checked resume and Neuroglancer.
 
-Version 0.2 adds **experimental TEASAR estimation from binary input and physical spacing**,
-explicit physical-radius closing, and branch-wise skeleton comparisons. The macaque result
-was visually accepted by its owner. Linux core imports and synthetic tests pass on Misha;
-mixed-caliber generalization and full-volume cluster execution remain to be evaluated.
+The package includes experimental binary-only TEASAR estimation, physical-radius
+closing, saved-run class projection and opt-in stud cleanup. Macaque and mouse
+development examples have been run on the cluster; these examples do not establish
+generalization to other datasets. See [current status](STATUS.md) for validation scope.
 
 ## Install
 
@@ -63,6 +63,27 @@ python -m VesselEMPy view --config runs/dataset/estimation-volume-v2/candidate.y
 
 Open the printed URL; keep the process running. Multiple saved graphs can be displayed
 with their original selectable branch IDs. See [viewer settings](VISUALIZATION.md).
+
+## Reuse a saved run
+
+Project a complete `branch_id,class_id` CSV through an existing branch-ID volume:
+
+```sh
+python -m VesselEMPy project-classes --source-run runs/branches \
+  --class-table classes.csv --destination runs/classes --precomputed
+```
+
+Run the experimental terminal-stud postprocessor on a saved thinning skeleton:
+
+```sh
+python -m VesselEMPy prune-studs --source-run runs/thinning \
+  --destination runs/cleaned
+```
+
+Both commands preserve their source and require a new destination. Run inside an
+appropriate compute allocation; their CLI does not generate Slurm jobs. Cleanup
+does not update dense branch ownership. See the [README](../README.md) for input
+requirements and [research script inventory](RESEARCH_SCRIPTS.md) for Python APIs.
 
 ## Handoff
 

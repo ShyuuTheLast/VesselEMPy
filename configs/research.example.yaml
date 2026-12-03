@@ -1,0 +1,5 @@
+# Optional roots for dated scripts; paths resolve relative to this YAML.
+# Copy to research.local.yaml (ignored). The package CLI uses its own --config.
+paper: ../research-data/paper
+shared: ../research-data/shared
+analysis: ../research-data/shared/paper_analysis

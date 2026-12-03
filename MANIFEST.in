@@ -1,0 +1,13 @@
+include README.md AGENTS.md config.yaml environment.yml requirements-*.txt
+recursive-include configs *.yaml
+recursive-include docs *.md *.json
+recursive-include images *.md *.png
+recursive-include locks *.txt
+recursive-include scripts *.py *.sh *.ps1 *.md
+recursive-include tests *.py
+global-exclude *.local.yaml *.py[cod]
+prune .tools
+prune .venv
+prune outputs
+prune runs
+prune research-data

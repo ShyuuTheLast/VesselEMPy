@@ -1,57 +1,43 @@
-# Public source preparation
+# Public source and release preparation
 
-Current name: **VesselEMPy**, repository https://github.com/ShyuuTheLast/VesselEMPy.
-Version 0.3 adopts this name for the Python package and command as well. Earlier
-archive names and preparation records below refer to the historical releases.
-See [migration](MIGRATION.md) for existing local and cluster installations.
+Canonical repository: https://github.com/ShyuuTheLast/VesselEMPy.
+The Python package and command are `VesselEMPy`; see [migration](MIGRATION.md).
 
-Owner-approved publication plan: preserve public commit
-fbaa80e1437aaeb6b5e30d99a5ef13f6aad5c9b9 as `legacy-before-v0.2.0`, then update `main`
-directly with the sanitized package. This supersedes the branch/PR recommendation below.
-The update is based on public history only; local private commits are not imported.
-See MIGRATION.md for the retired script entry points and replacement commands.
+The earlier owner-approved transition preserved public commit
+`fbaa80e1437aaeb6b5e30d99a5ef13f6aad5c9b9` as `legacy-before-v0.2.0` and updated
+`main` from public history. The December 3 cleanup continues that history on the
+existing remote. It does not import the earlier private workstation Git history,
+transfer ownership, publish research datasets or create a release tag.
 
-The current source snapshot uses relative project/data paths. Workstation configs are
-preserved as ignored `configs/*.local.yaml`; the root switchboard selects
-`configs/default.local.yaml`. A new user copies `configs/example.yaml` there and edits it.
-Data examples assume a user-provided `data/` directory; no dataset is bundled.
+## Source layout
 
-Historical helpers accept explicit inputs:
+Installed functionality belongs in `src/VesselEMPy`. Historical research drivers
+remain in `scripts/`, with their scope and dependencies in the
+[script inventory](RESEARCH_SCRIPTS.md). The source distribution includes public
+configs, scripts, documentation, tests, original figures and dependency records.
+The wheel contains the installed package and CLI.
 
-```sh
-python scripts/audit_radius_estimator.py --source /path/to/radius-experiment
-python scripts/record_phase1_baseline.py --input /path/to/original-volume.h5
-```
+Machine overrides are ignored `configs/*.local.yaml`; the root switchboard selects
+`configs/default.local.yaml`. Research roots use a separate local YAML. Data, runs,
+outputs, local environments and these overrides are excluded from Git and build
+artifacts. The documented examples require user-provided data.
 
-The second command records the phase-1 baseline and should not be used to overwrite
-the frozen record unintentionally. Historical metadata path labels were sanitized;
-the hashes of scientific input and accepted output files are unchanged.
+Before synchronizing source, run the tests, check dependencies and diff whitespace,
+inspect package contents, and test the built CLI outside the checkout. Preserve
+original inputs and accepted results; packaging tests use synthetic data.
 
-**Existing local Git history contains pre-cleanup machine paths.** The sanitized
-`dist/vessel2graph-0.2.0-source.zip` contains current source without `.git`, environments,
-local overrides or research data. Use that snapshot for a fresh public repository,
-or separately review and sanitize history before publishing existing commits.
-No history rewrite or upload has been performed.
+## Before a versioned toolbox-paper release
 
-## Recommended transition for the existing public project
+- Resolve a project license and upstream attribution. Do not invent an author or
+  license decision from repository visibility.
+- Add citation metadata after authorship, title and archival identifiers are final.
+- Supply a redistributable small example and its expected outputs under clear terms.
+- Archive evaluation datasets/results separately with provenance and distribution
+  permissions. Hash manifests verify files but do not back them up.
+- Treat the full dated morphology recipe as experimental until its configurable
+  input contract and transfer behavior are established. It is not a universal
+  artery/vein classifier.
 
-Keep https://github.com/ShyuuTheLast/VesselEMPy as the canonical repository. Preserve
-its public history and original figures. Before the overhaul, tag the old public commit
-as a legacy checkpoint, then create a branch from that public history and copy in the
-sanitized current files. Review the replacement through a pull request and publish a
-versioned release after validation. Old script entry points should be retired explicitly
-in that PR, with migration instructions pointing to the packaged CLI.
-
-Do not merge this workstation's independent, path-containing Git history into the
-public repository. A clean snapshot can become a new commit on the existing public
-history; a new public repository is not required for privacy. No tags, branches, PRs,
-remote changes or publishing operations have been performed during this preparation.
-
-Public upstream repository URLs remain as attribution. Relative project directories
-such as `runs/` and `src/` are intentionally documented. These are useful conventions,
-not private filesystem locations. Historical experiment notes remain labeled as such.
-
-Before a toolbox-paper release, resolve licensing/upstream attribution, add citation
-metadata and redistributable examples, validate Linux installation, and archive the
-evaluation datasets/results separately under appropriate distribution terms. Hash
-manifests verify those files but do not back them up.
+Historical source snapshots and original figures remain available through public
+Git history and the recorded manifests. No new scientific result is implied by
+source synchronization.

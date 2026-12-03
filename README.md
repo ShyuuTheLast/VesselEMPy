@@ -69,6 +69,86 @@ start at 1, while unreachable branches are 0.
 
 **Configuration:** `segment.attribute: dist_from_largest`.
 
+### Project custom branch classes and export precomputed data
+
+An existing `segment.attribute: branch` run can be reused for any categorical
+branch grouping. Supply a CSV with `branch_id,class_id` (positive integer classes,
+one row per branch; optional `class_name`) and use a new destination:
+
+```sh
+python -m VesselEMPy project-classes \
+  --source-run runs/mouse_branch \
+  --class-table branch_classes.csv \
+  --destination runs/mouse_classes \
+  --attribute-name vessel_class --precomputed
+```
+
+This adds the attribute to a copy of `graph.npz`, writes `segmentation.h5`, and
+optionally exports a local Neuroglancer precomputed segmentation with class names
+and per-class skeletons. Projection is an exact lookup through the existing
+branch-ID volume, preserving its foreground and branch boundaries. It verifies
+source artifact hashes and full input-mask coverage. No class-order dust filtering
+is applied. Shared junctions have sparse attribute 0 because they have no single
+branch owner; the dense mask remains fully assigned by the saved ownership map.
+
+Use `--projection-workers 4` inside a CPU allocation to parallelize tile reads,
+class lookup, and compression. Workers write disjoint precomputed chunks and
+return compressed HDF5 chunks to one writer; they never write concurrently to
+the same HDF5 file. The default remains the original serial exporter. Set native
+library thread limits such as `OMP_NUM_THREADS=1` and `OPENBLAS_NUM_THREADS=1`
+when using process workers, and select the count by measurement within the job's
+CPU budget. `VesselEMPy.class_projection.project_class_variants` can export several
+tables together, sharing input reads and mask validation. No nearest-seed
+calculation is needed when the skeleton and saved branch ownership are unchanged.
+
+Use `--expected-graph-sha256 HASH` to bind a table to its source graph,
+`--legend class_legend.json` for class descriptions/colors, and
+`--voxel-offset-xyz X Y Z` for a known global origin in XYZ **voxels**. The default
+origin is crop-local. HDF5 retains ZYX axes; precomputed uses XYZ. Export does not
+host or publish the data. Classification algorithms supply the table separately;
+geometric candidate groups do not independently establish arterial/venous identity.
+
+### Experimental cleanup of studs on a saved skeleton
+
+For a saved thinning run, an optional postprocessor compares a terminal chain's
+**straight-line endpoint-to-junction distance** with the existing radius-relative
+pruning threshold. It preserves the source factor, transverse-width calculation,
+voxel rounding allowance and protected-tip setting. Ordinary thinning defaults
+remain unchanged.
+
+```sh
+python -m VesselEMPy prune-studs \
+  --source-run runs/original_thinning \
+  --destination runs/stud_cleanup
+```
+
+Add `--offset-xyz-nm X Y Z` for a known physical XYZ origin; the default uses
+local coordinates. The source run must contain
+`skeleton.npz`, `resolved-config.yaml` and `skeleton-thinning.json`. The runner
+recreates the recorded mask preparation for width sampling and verifies its voxel
+counts. Slab preparation currently requires a closing footprint one voxel thick
+in Z. Full-mask memory is still required; use a suitable compute allocation.
+
+Outputs include a cleaned `skeleton.npz`, original-to-new node mapping, removal
+log, topology checks, and `precomputed_skeletons/`: segment **1** is the retained
+skeleton and segment **2** shows removed studs with their attachment nodes.
+Junction-to-junction paths and vessel cycles are not pruning candidates. The
+command does not contract junctions, refit classifications or update dense volume
+labels. Rebuild downstream branch measurements before projecting new labels from
+the cleaned skeleton.
+
+### Reuse morphology calculations
+
+`VesselEMPy.morphology` provides branch geometry measurements, chord/PCA axes,
+undirected orientation encoding, feature normalization and experimental spatial
+grouping. `VesselEMPy.context_postprocessing` contains the explicit component and
+connector rules used by the research drivers. These APIs take supplied data and
+do not depend on manuscript folders or annotation files.
+
+The dated classification, benchmark and figure drivers remain in `scripts/` for
+reproducibility. See the [script inventory](docs/RESEARCH_SCRIPTS.md) for package
+APIs, configurable research roots, optional dependencies and remaining limitations.
+
 ## New: estimate TEASAR parameters from the volume
 
 A useful graph starts with a useful skeleton. Manually tuning tracing parameters can
@@ -151,13 +231,14 @@ constraints to inspect saved outputs in Neuroglancer.
 [Installation and commands](docs/QUICKSTART.md) · [Pipeline settings](docs/PIPELINE.md) ·
 [Visualization](docs/VISUALIZATION.md) · [Cluster handoff](docs/CLUSTER_HANDOFF.md)
 
-## Where this goes next
+## Current scope
 
-The next development focus is evaluating strongly mixed vessel calibers on the cluster,
-including sampling coverage, thin-branch preservation, and preparation-scale selection.
-Other directions include richer branch descriptors, improved caliber grouping, and
-biological classification informed by more than radius. Applying graph-driven volume
-analysis to other branching structures remains a longer-term possibility.
+Saved-run projection and experimental morphology/context analysis are available.
+The manuscript's frozen mouse example remains a dataset-specific geometric grouping;
+transfer to other volumes and biological vessel identification require evaluation.
+The complete dated classification recipe is a research driver, with its assumptions
+listed in the [script inventory](docs/RESEARCH_SCRIPTS.md). Release metadata and
+redistributable examples remain tracked in the publication notes.
 
 The original figures and source lineage are recorded in [image provenance](images/README.md)
 and [project context](docs/PROJECT_CONTEXT.md). Publication preparation, including
